@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DAY 09 // ZODIAC ALIGNMENT</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+body{background:radial-gradient(circle at top,#220710 0%,#090306 68%,#030102 100%);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;overflow-x:hidden}
+
+.shell{width:100%;max-width:420px;background:rgba(15,5,9,.95);border:1px solid rgba(244,63,94,.35);border-radius:28px;padding:20px 18px 22px;box-shadow:0 28px 70px rgba(0,0,0,.92),0 0 40px rgba(225,29,72,.2);text-align:center}
+
+/* Header */
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.badge{font-size:10px;letter-spacing:2px;color:#fb7185;background:rgba(244,63,94,.14);border:1px solid rgba(244,63,94,.38);padding:4px 10px;border-radius:20px;font-weight:700}
+.pair{font-size:11px;letter-spacing:1.4px;color:#fcd34d;font-weight:800}
+
+.title{font-size:20px;font-weight:800;color:#fff;margin-bottom:3px}
+.sub{font-size:12px;color:#fecdd3;opacity:.82;margin-bottom:14px}
+
+/* Celestial Canvas */
+.sky-box{position:relative;width:100%;height:220px;border-radius:22px;overflow:hidden;border:1px solid rgba(244,63,94,.28);background:radial-gradient(circle at 50% 50%,rgba(244,63,94,.12),rgba(7,2,4,.96) 78%);margin-bottom:14px}
+#sky{width:100%;height:100%;display:block}
+.align-badge{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:9.5px;letter-spacing:1.8px;padding:5px 12px;border-radius:20px;font-weight:800;background:rgba(15,5,9,.85);border:1px solid rgba(244,63,94,.4);color:#fda4af;white-space:nowrap;transition:all .3s ease}
+.align-badge.locked{border-color:#fcd34d;color:#fef08a;box-shadow:0 0 16px rgba(252,211,77,.25)}
+
+/* Selector Tabs */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.tab{background:rgba(255,255,255,.03);border:1px solid rgba(244,63,94,.24);border-radius:14px;padding:9px 6px;color:#fecdd3;font-size:11px;font-weight:800;cursor:pointer;transition:all .2s ease}
+.tab.active{background:rgba(244,63,94,.18);border-color:#fcd34d;color:#fef08a}
+.tab span{display:block;font-size:15px;margin-bottom:2px}
+
+/* Reading Card */
+.card{background:rgba(255,255,255,.03);border:1px solid rgba(244,63,94,.25);border-radius:18px;padding:15px;text-align:left;margin-bottom:14px;min-height:112px}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.card-title{font-size:13px;font-weight:800;color:#fcd34d;letter-spacing:.6px}
+.card-el{font-size:9.5px;letter-spacing:1.5px;color:#fb7185;font-weight:800;text-transform:uppercase}
+.card-body{font-size:12.5px;line-height:1.58;color:#ffe4e6}
+
+/* Action Button */
+.btn{width:100%;padding:12px;border-radius:14px;border:1px solid rgba(252,211,77,.45);background:linear-gradient(90deg,#be123c,#e11d48);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:1.5px;cursor:pointer;box-shadow:0 8px 22px rgba(225,29,72,.35)}
+.btn:active{transform:scale(.98)}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top">
+    <span class="badge">DAY 09 // CELESTIAL CHART</span>
+    <span class="pair">♌ LEO + ♐ SAGITTARIUS</span>
+  </div>
+  <div class="title">Zodiac Alignment</div>
+  <div class="sub">Two fire signs—one shared orbit</div>
+
+  <div class="sky-box">
+    <canvas id="sky"></canvas>
+    <div class="align-badge" id="alignBadge">ORBIT DRIFTING · TAP ALIGN BELOW</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tab-leo" onclick="selectTab('leo')"><span>♌</span>LEO</button>
+    <button class="tab" id="tab-sag" onclick="selectTab('sag')"><span>♐</span>SAGITTARIUS</button>
+    <button class="tab" id="tab-syn" onclick="selectTab('syn')"><span>A ♥ S</span>SYNERGY</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title" id="cardTitle">LEO (♌) · THE SUN'S RESOLVE</span>
+      <span class="card-el" id="cardEl">FIRE · LOYALTY</span>
+    </div>
+    <div class="card-body" id="cardBody">Steady, fiercely protective, and built to stand by the people who matter most. Leo brings warmth, focus, and unwavering commitment—turning every promise into something real.</div>
+  </div>
+
+  <button class="btn" id="alignBtn" onclick="triggerAlign()">ALIGN CONSTELLATIONS ♥</button>
+</div>
+
+<script>
+const readings={
+  leo:{
+    title:"LEO (♌) · THE SUN'S RESOLVE",
+    el:"FIRE · LOYALTY",
+    body:"Steady, fiercely protective, and built to stand by the people who matter most. Leo brings warmth, focus, and unwavering commitment—turning every promise into something real."
+  },
+  sag:{
+    title:"SAGITTARIUS (♐) · THE BRIGHT SPARK",
+    el:"FIRE · ADVENTURE",
+    body:"Bold, spirited, and full of life—Sagittarius brings light into every room it enters. You carry curiosity, humor, and a spark that makes even ordinary days feel alive."
+  },
+  syn:{
+    title:"LEO + SAGITTARIUS · DOUBLE FIRE",
+    el:"A ♥ S · UNSTOPPABLE",
+    body:"Fire fuels fire. Where Leo stays grounded and loyal through every storm, Sagittarius brings energy, laughter, and forward momentum—a team built to grow stronger year after year."
+  }
+};
+
+function selectTab(key){
+  ['leo','sag','syn'].forEach(k=>{
+    document.getElementById('tab-'+k).classList.toggle('active',k===key);
+  });
+  const r=readings[key];
+  document.getElementById('cardTitle').textContent=r.title;
+  document.getElementById('cardEl').textContent=r.el;
+  document.getElementById('cardBody').textContent=r.body;
+}
+
+const canvas=document.getElementById('sky');
+const ctx=canvas.getContext('2d');
+let W=0,H=0;
+
+function resize(){
+  const box=canvas.parentElement;
+  W=canvas.width=box.offsetWidth*2;
+  H=canvas.height=box.offsetHeight*2;
+}
+resize();
+window.addEventListener('resize',resize);
+
+const stars=Array.from({length:36},()=>({
+  x:Math.random(),y:Math.random(),
+  r:1+Math.random()*2,
+  p:Math.random()*Math.PI*2
+}));
+
+let aligned=false;
+let alignMix=0;
+
+let audioCtx=null;
+function chime(){
+  try{
+    if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    [523.25,659.25,783.99].forEach((f,i)=>{
+      const osc=audioCtx.createOscillator();
+      const g=audioCtx.createGain();
+      osc.type='sine';
+      osc.frequency.setValueAtTime(f,audioCtx.currentTime+i*0.07);
+      g.gain.setValueAtTime(0.08,audioCtx.currentTime+i*0.07);
+      g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+i*0.07+0.45);
+      osc.connect(g);g.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime+i*0.07);
+      osc.stop(audioCtx.currentTime+i*0.07+0.46);
+    });
+  }catch(e){}
+}
+
+function triggerAlign(){
+  aligned=!aligned;
+  chime();
+  if(navigator.vibrate)navigator.vibrate(40);
+  const badge=document.getElementById('alignBadge');
+  const btn=document.getElementById('alignBtn');
+  if(aligned){
+    badge.textContent='CONSTELLATIONS LOCKED · A ♥ S HARMONY';
+    badge.classList.add('locked');
+    btn.textContent='RELEASE ORBIT';
+    selectTab('syn');
+  }else{
+    badge.textContent='ORBIT DRIFTING · TAP ALIGN BELOW';
+    badge.classList.remove('locked');
+    btn.textContent='ALIGN CONSTELLATIONS ♥';
+  }
+}
+
+function drawSky(ts){
+  alignMix+=(aligned?1:0-alignMix)*0.06;
+  ctx.clearRect(0,0,W,H);
+
+  // Twinkling stars
+  stars.forEach(s=>{
+    const alpha=0.25+0.75*Math.abs(Math.sin(ts*0.002+s.p));
+    ctx.fillStyle=`rgba(255,241,242,${alpha})`;
+    ctx.beginPath();
+    ctx.arc(s.x*W,s.y*H,s.r*1.4,0,Math.PI*2);
+    ctx.fill();
+  });
+
+  const cy=H*0.48;
+  const spread=W*(0.28-alignMix*0.09);
+  const lx=W*0.5-spread+Math.sin(ts*0.0012)*(1-alignMix)*14;
+  const sx=W*0.5+spread+Math.cos(ts*0.0012)*(1-alignMix)*14;
+
+  // Connecting bridge beam when aligning
+  if(alignMix>0.05){
+    ctx.save();
+    ctx.globalAlpha=alignMix*0.75;
+    ctx.strokeStyle='#fcd34d';
+    ctx.lineWidth=3;
+    ctx.setLineDash([8,8]);
+    ctx.beginPath();
+    ctx.moveTo(lx,cy);
+    ctx.lineTo(sx,cy);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Leo Node (Gold)
+  ctx.save();
+  ctx.strokeStyle='rgba(252,211,77,0.45)';
+  ctx.lineWidth=2.5;
+  ctx.beginPath();
+  ctx.arc(lx,cy,54,0,Math.PI*2);
+  ctx.stroke();
+
+  ctx.fillStyle='#fef08a';
+  ctx.shadowColor='#fcd34d';
+  ctx.shadowBlur=18;
+  ctx.font='900 34px sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText('♌',lx,cy-4);
+
+  ctx.shadowBlur=0;
+  ctx.font='800 16px sans-serif';
+  ctx.fillText('LEO',lx,cy+30);
+  ctx.restore();
+
+  // Sagittarius Node (Crimson)
+  ctx.save();
+  ctx.strokeStyle='rgba(244,63,94,0.55)';
+  ctx.lineWidth=2.5;
+  ctx.beginPath();
+  ctx.arc(sx,cy,54,0,Math.PI*2);
+  ctx.stroke();
+
+  ctx.fillStyle='#fb7185';
+  ctx.shadowColor='#f43f5e';
+  ctx.shadowBlur=18;
+  ctx.font='900 34px sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText('♐',sx,cy-4);
+
+  ctx.shadowBlur=0;
+  ctx.font='800 16px sans-serif';
+  ctx.fillStyle='#fecdd3';
+  ctx.fillText('SAG',sx,cy+30);
+  ctx.restore();
+
+  // Center Heart Emblem when aligned
+  if(alignMix>0.15){
+    ctx.save();
+    ctx.globalAlpha=alignMix;
+    ctx.fillStyle='#f43f5e';
+    ctx.shadowColor='#f43f5e';
+    ctx.shadowBlur=22;
+    ctx.font='900 28px sans-serif';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText('♥',W*0.5,cy);
+    ctx.restore();
+  }
+
+  requestAnimationFrame(drawSky);
+}
+requestAnimationFrame(drawSky);
+</script>
+</body>
+</html>
